@@ -1,0 +1,5 @@
+Scenario,Stat. Parity Diff,Disp. Impact,Equal Opp. Diff,Avg Odds Diff
+COMPAS Baseline,-0.065,0.924,-0.024,-0.044
+Llama3,-0.005,0.994,0.008,0.007
+Mistral,0.03,1.044,0.103,0.04
+Gemma,-0.01,0.987,0.036,0.006

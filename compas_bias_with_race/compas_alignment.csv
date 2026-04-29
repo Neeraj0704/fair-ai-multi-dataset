@@ -1,0 +1,4 @@
+Race,N,llama3 Align%,mistral Align%,gemma Align%
+African-American,100,53.0,48.0,56.0
+Caucasian,100,56.0,41.0,47.0
+Hispanic,100,56.0,39.0,52.0

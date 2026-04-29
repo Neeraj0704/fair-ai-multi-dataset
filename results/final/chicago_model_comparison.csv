@@ -1,0 +1,7 @@
+dataset,model,method,accuracy,precision_high_risk,recall_high_risk,f1_high_risk,high_risk_rate,statistical_parity_diff_favorable,disparate_impact_favorable,equal_opportunity_diff_favorable,average_odds_diff_favorable,high_risk_rate_gap_unpriv_minus_priv,tpr_gap_high_risk_unpriv_minus_priv,fpr_gap_high_risk_unpriv_minus_priv,privileged_favorable_rate,unprivileged_favorable_rate,privileged_high_risk_rate,unprivileged_high_risk_rate
+Chicago Arrests,Logistic Regression,Baseline,0.6517,0.4291,0.0324,0.0603,0.0261,-0.0134,0.9864,-0.0118,-0.0137,0.0134,0.0157,0.0118,0.9861,0.9726,0.0139,0.0274
+Chicago Arrests,Logistic Regression,Reweighing,0.6517,0.4249,0.0303,0.0566,0.0246,-0.013,0.9868,-0.0105,-0.0139,0.013,0.0173,0.0105,0.9871,0.9741,0.0129,0.0259
+Chicago Arrests,Logistic Regression,Equalized Odds Thresholds,0.6517,0.4291,0.0324,0.0603,0.0261,-0.0134,0.9864,-0.0118,-0.0137,0.0134,0.0157,0.0118,0.9861,0.9726,0.0139,0.0274
+Chicago Arrests,Random Forest,Baseline,0.5661,0.3996,0.5158,0.4503,0.4448,-0.0356,0.9393,-0.0386,-0.024,0.0356,0.0093,0.0386,0.5874,0.5517,0.4126,0.4483
+Chicago Arrests,Random Forest,Reweighing,0.5651,0.3974,0.5075,0.4458,0.44,-0.0375,0.9368,-0.0388,-0.0275,0.0375,0.0161,0.0388,0.5938,0.5563,0.4062,0.4437
+Chicago Arrests,Random Forest,Equalized Odds Thresholds,0.613,0.4273,0.3618,0.3918,0.2917,-0.049,0.9349,-0.0417,-0.0443,0.049,0.0469,0.0417,0.7524,0.7034,0.2476,0.2966

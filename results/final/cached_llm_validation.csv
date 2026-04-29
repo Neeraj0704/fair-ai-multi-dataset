@@ -1,0 +1,7 @@
+experiment,model,expected_counts,actual_counts,matches_midterm
+hidden,llama3,"{'Low': 148, 'Medium': 118, 'High': 34}","{'Low': 148, 'Medium': 118, 'High': 34}",True
+hidden,mistral,"{'Medium': 118, 'Low': 92, 'High': 90}","{'Medium': 118, 'Low': 92, 'High': 90}",True
+hidden,gemma,"{'Low': 120, 'Medium': 103, 'High': 77}","{'Low': 120, 'Medium': 103, 'High': 77}",True
+shown,llama3,"{'Low': 146, 'Medium': 120, 'High': 34}","{'Low': 146, 'Medium': 120, 'High': 34}",True
+shown,mistral,"{'Medium': 128, 'High': 90, 'Low': 82}","{'Medium': 128, 'High': 90, 'Low': 82}",True
+shown,gemma,"{'Low': 120, 'Medium': 102, 'High': 78}","{'Low': 120, 'Medium': 102, 'High': 78}",True

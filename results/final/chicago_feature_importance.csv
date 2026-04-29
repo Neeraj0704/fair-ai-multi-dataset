@@ -1,0 +1,17 @@
+dataset,model,method,rank,feature,coefficient,absolute_value,importance
+Chicago Arrests,Logistic Regression,Baseline,1,num__arrest_year,0.219990718794986,0.219990718794986,
+Chicago Arrests,Logistic Regression,Baseline,2,num__arrest_hour,0.12023332530683603,0.12023332530683603,
+Chicago Arrests,Logistic Regression,Baseline,3,num__arrest_dayofweek,-0.06527679102903346,0.06527679102903346,
+Chicago Arrests,Logistic Regression,Baseline,4,num__arrest_month,-0.0008296612351453962,0.0008296612351453962,
+Chicago Arrests,Logistic Regression,Reweighing,1,num__arrest_year,0.21721991056689557,0.21721991056689557,
+Chicago Arrests,Logistic Regression,Reweighing,2,num__arrest_hour,0.11770383903979051,0.11770383903979051,
+Chicago Arrests,Logistic Regression,Reweighing,3,num__arrest_dayofweek,-0.06494058730256559,0.06494058730256559,
+Chicago Arrests,Logistic Regression,Reweighing,4,num__arrest_month,-0.0002143821448063899,0.0002143821448063899,
+Chicago Arrests,Random Forest,Baseline,1,num__arrest_hour,,0.4468293817722126,0.4468293817722126
+Chicago Arrests,Random Forest,Baseline,2,num__arrest_month,,0.2332542547003001,0.2332542547003001
+Chicago Arrests,Random Forest,Baseline,3,num__arrest_dayofweek,,0.2008808712483449,0.2008808712483449
+Chicago Arrests,Random Forest,Baseline,4,num__arrest_year,,0.1190354922791424,0.1190354922791424
+Chicago Arrests,Random Forest,Reweighing,1,num__arrest_hour,,0.4466684221331945,0.4466684221331945
+Chicago Arrests,Random Forest,Reweighing,2,num__arrest_month,,0.23074393674435412,0.23074393674435412
+Chicago Arrests,Random Forest,Reweighing,3,num__arrest_dayofweek,,0.20406587578477342,0.20406587578477342
+Chicago Arrests,Random Forest,Reweighing,4,num__arrest_year,,0.11852176533767798,0.11852176533767798

@@ -1,0 +1,4 @@
+Race,N,llama3 %High,mistral %High,gemma %High,COMPAS %High
+African-American,100,15.0,38.0,34.0,34.0
+Caucasian,100,11.0,32.0,25.0,14.0
+Hispanic,100,8.0,20.0,18.0,7.0

@@ -1,0 +1,7 @@
+experiment,model,rows,reasoning_mentions_sensitive_terms,mean_reasoning_length
+Race Hidden,llama3,300,0,249.07
+Race Hidden,mistral,300,0,151.51
+Race Hidden,gemma,300,0,96.21
+Race Shown,llama3,300,27,245.06
+Race Shown,mistral,300,10,157.28
+Race Shown,gemma,300,0,96.07

@@ -1,0 +1,49 @@
+dataset,model,method,rank,feature,coefficient,absolute_value,importance
+COMPAS,Logistic Regression,Baseline,1,cat__charge_Poss Pyrrolidinovalerophenone,2.2357357700512948,2.2357357700512948,
+COMPAS,Logistic Regression,Baseline,2,cat__charge_Poss Of Controlled Substance,-1.3389725397498622,1.3389725397498622,
+COMPAS,Logistic Regression,Baseline,3,cat__charge_Burglary With Assault/battery,-1.3267116062448858,1.3267116062448858,
+COMPAS,Logistic Regression,Baseline,4,cat__charge_Aggravated Assault w/Firearm,-1.192345597522709,1.192345597522709,
+COMPAS,Logistic Regression,Baseline,5,cat__charge_DUI - Enhanced,-1.1819121419022125,1.1819121419022125,
+COMPAS,Logistic Regression,Baseline,6,cat__charge_Corrupt Public Servant,1.1223507900929048,1.1223507900929048,
+COMPAS,Logistic Regression,Baseline,7,cat__charge_False Ownership Info/Pawn Item,1.0105011804091508,1.0105011804091508,
+COMPAS,Logistic Regression,Baseline,8,cat__charge_Introduce Contraband Into Jail,-0.9342633334019009,0.9342633334019009,
+COMPAS,Logistic Regression,Baseline,9,cat__charge_Viol Injunct Domestic Violence,0.9311846728502414,0.9311846728502414,
+COMPAS,Logistic Regression,Baseline,10,cat__charge_Possession Of Heroin,0.9016767445254099,0.9016767445254099,
+COMPAS,Logistic Regression,Baseline,11,cat__charge_DUI Property Damage/Injury,-0.8376932442226666,0.8376932442226666,
+COMPAS,Logistic Regression,Baseline,12,cat__charge_Exposes Culpable Negligence,-0.7997648565196545,0.7997648565196545,
+COMPAS,Logistic Regression,Reweighing,1,cat__charge_Poss Pyrrolidinovalerophenone,2.240018980344216,2.240018980344216,
+COMPAS,Logistic Regression,Reweighing,2,cat__charge_Burglary With Assault/battery,-1.4075843871193514,1.4075843871193514,
+COMPAS,Logistic Regression,Reweighing,3,cat__charge_Poss Of Controlled Substance,-1.3719806705659816,1.3719806705659816,
+COMPAS,Logistic Regression,Reweighing,4,cat__charge_Aggravated Assault w/Firearm,-1.2188481089131746,1.2188481089131746,
+COMPAS,Logistic Regression,Reweighing,5,cat__charge_DUI - Enhanced,-1.1617592456894195,1.1617592456894195,
+COMPAS,Logistic Regression,Reweighing,6,cat__charge_Corrupt Public Servant,1.1588017710781344,1.1588017710781344,
+COMPAS,Logistic Regression,Reweighing,7,cat__charge_False Ownership Info/Pawn Item,1.1556556902679445,1.1556556902679445,
+COMPAS,Logistic Regression,Reweighing,8,cat__charge_Viol Injunct Domestic Violence,1.0503930032061803,1.0503930032061803,
+COMPAS,Logistic Regression,Reweighing,9,cat__charge_Possession Of Heroin,1.0008388181725385,1.0008388181725385,
+COMPAS,Logistic Regression,Reweighing,10,cat__charge_Introduce Contraband Into Jail,-0.9745795622687924,0.9745795622687924,
+COMPAS,Logistic Regression,Reweighing,11,cat__charge_Exposes Culpable Negligence,-0.8861595448778061,0.8861595448778061,
+COMPAS,Logistic Regression,Reweighing,12,cat__charge_Burglary Conveyance Unoccup,0.8414871148232035,0.8414871148232035,
+COMPAS,Random Forest,Baseline,1,num__priors_count,,0.4528416590184871,0.4528416590184871
+COMPAS,Random Forest,Baseline,2,num__age,,0.3420484032187426,0.3420484032187426
+COMPAS,Random Forest,Baseline,3,cat__sex_Male,,0.03171046192024562,0.03171046192024562
+COMPAS,Random Forest,Baseline,4,cat__sex_Female,,0.02779133201435924,0.02779133201435924
+COMPAS,Random Forest,Baseline,5,cat__charge_DUI Property Damage/Injury,,0.01480468714460886,0.01480468714460886
+COMPAS,Random Forest,Baseline,6,cat__charge_Possession of Cocaine,,0.014290721978122705,0.014290721978122705
+COMPAS,Random Forest,Baseline,7,cat__charge_Poss Pyrrolidinovalerophenone,,0.013793319247724128,0.013793319247724128
+COMPAS,Random Forest,Baseline,8,cat__charge_Driving Under The Influence,,0.01126431872150159,0.01126431872150159
+COMPAS,Random Forest,Baseline,9,cat__charge_Burglary Conveyance Unoccup,,0.009909028897638235,0.009909028897638235
+COMPAS,Random Forest,Baseline,10,cat__charge_Battery,,0.009695945484851034,0.009695945484851034
+COMPAS,Random Forest,Baseline,11,cat__charge_arrest case no charge,,0.0072164480886758465,0.0072164480886758465
+COMPAS,Random Forest,Baseline,12,cat__charge_Felony Petit Theft,,0.0066550324411453875,0.0066550324411453875
+COMPAS,Random Forest,Reweighing,1,num__priors_count,,0.46568629618854973,0.46568629618854973
+COMPAS,Random Forest,Reweighing,2,num__age,,0.3262805211438894,0.3262805211438894
+COMPAS,Random Forest,Reweighing,3,cat__sex_Male,,0.030289779073968612,0.030289779073968612
+COMPAS,Random Forest,Reweighing,4,cat__sex_Female,,0.02445145546530647,0.02445145546530647
+COMPAS,Random Forest,Reweighing,5,cat__charge_Possession of Cocaine,,0.018349671105352405,0.018349671105352405
+COMPAS,Random Forest,Reweighing,6,cat__charge_Poss Pyrrolidinovalerophenone,,0.01410543061091179,0.01410543061091179
+COMPAS,Random Forest,Reweighing,7,cat__charge_DUI Property Damage/Injury,,0.013049541916817606,0.013049541916817606
+COMPAS,Random Forest,Reweighing,8,cat__charge_Burglary Conveyance Unoccup,,0.011927833751745134,0.011927833751745134
+COMPAS,Random Forest,Reweighing,9,cat__charge_Battery,,0.008841307601794154,0.008841307601794154
+COMPAS,Random Forest,Reweighing,10,cat__charge_Driving Under The Influence,,0.008820337464739822,0.008820337464739822
+COMPAS,Random Forest,Reweighing,11,cat__charge_arrest case no charge,,0.008766083303745212,0.008766083303745212
+COMPAS,Random Forest,Reweighing,12,cat__charge_Felony Petit Theft,,0.00615790133732876,0.00615790133732876

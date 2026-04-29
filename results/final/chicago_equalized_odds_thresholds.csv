@@ -1,0 +1,3 @@
+dataset,model,privileged_threshold,unprivileged_threshold,validation_accuracy,validation_equalized_odds_objective,valid_accuracy_guardrail
+Chicago Arrests,Logistic Regression,0.49999999999999994,0.49999999999999994,0.6547602306286036,0.02032251229935466,True
+Chicago Arrests,Random Forest,0.5499999999999999,0.5499999999999999,0.6121501898467163,0.10774222140857298,True
