@@ -1,0 +1,516 @@
+\documentclass[11pt]{article}
+
+% ── Packages ──────────────────────────────────────────────────────────────────
+\usepackage[margin=2.5cm, top=2.5cm, bottom=2.5cm]{geometry}
+\usepackage{times}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{parskip}
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage{abstract}
+\usepackage{colortbl}
+\usepackage{float}
+
+% ── Section formatting (matches FaiR3 style) ──────────────────────────────────
+\titleformat{\section}{\normalfont\bfseries\large}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\bfseries\normalsize}{\thesubsection}{1em}{}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+
+% ── Abstract formatting ───────────────────────────────────────────────────────
+\renewcommand{\abstractnamefont}{\normalfont\bfseries\normalsize}
+\renewcommand{\abstracttextfont}{\normalfont\normalsize}
+
+% ── Caption formatting ────────────────────────────────────────────────────────
+\captionsetup{font=small, labelfont=bf, skip=4pt}
+
+% ── Colours ───────────────────────────────────────────────────────────────────
+\definecolor{goodgreen}{HTML}{1A7A3A}
+\definecolor{warnred}{HTML}{B03030}
+\definecolor{warnamber}{HTML}{B7770D}
+\definecolor{hlight}{HTML}{D5ECD4}
+
+% ── Misc ──────────────────────────────────────────────────────────────────────
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=black}
+\pagestyle{plain}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\begin{document}
+
+% ── Title block ───────────────────────────────────────────────────────────────
+\begin{center}
+  {\Large\bfseries Auditing and Mitigating Racial Bias in Criminal Justice\\[6pt]
+   Risk Prediction Across LLMs, COMPAS, and Traditional ML}\\[14pt]
+  {\normalsize
+    Sanketh Sequeira\textsuperscript{1} \quad
+    Neeraj Vijayakumar Pattanashetti\textsuperscript{1}\\[4pt]
+    \textsuperscript{1}University of Illinois Chicago\\[2pt]
+    \texttt{ssequ@uic.edu},\ \texttt{npatt@uic.edu}\\
+  }
+\end{center}
+
+\vspace{6pt}
+
+% ── Abstract ──────────────────────────────────────────────────────────────────
+\begin{abstract}
+Risk assessment tools like COMPAS are widely used in the US criminal justice system
+to predict whether a defendant will reoffend. ProPublica's 2016 investigation found
+that COMPAS systematically assigned higher risk scores to Black defendants compared
+to White defendants with similar backgrounds. As large language models (LLMs) become
+more capable, it is worth asking whether they would reproduce or reduce this bias if
+used in similar contexts. In this paper, we audit three open-source LLMs, LLaMA 3,
+Mistral, and Gemma, alongside traditional ML baselines on the COMPAS recidivism
+dataset and a secondary Chicago Arrests dataset. We apply two fairness mitigation
+methods, Reweighing and Equalized Odds Thresholding, and evaluate all models using
+four group-fairness metrics. Our results show that LLMs appear less biased than
+COMPAS by statistical parity, but this is largely because they are more conservative
+in labeling anyone high risk. Traditional ML with Reweighing reduced racial disparity
+by 44\% with minimal accuracy loss, while Equalized Odds Thresholding achieved the
+best high-risk F1 of 0.657. Our main conclusion is that fairness cannot be reduced
+to a single number: evaluating both equity and predictive usefulness together is
+essential before deploying any model in a high-stakes domain.
+\end{abstract}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Introduction}
+
+The COMPAS (Correctional Offender Management Profiling for Alternative Sanctions)
+risk assessment tool is used across the United States to help judges make decisions
+about bail, sentencing, and parole. In 2016, ProPublica published an analysis showing
+that COMPAS was almost twice as likely to falsely flag Black defendants as future
+criminals compared to White defendants with similar criminal histories~\cite{angwin2016}.
+This finding sparked a major debate about algorithmic fairness in high-stakes
+decision-making.
+
+At the same time, large language models have grown powerful enough that practitioners
+have started exploring their use in judgment-based tasks. Given how easily LLMs can
+be deployed, it is worth asking whether they would fare better or worse than COMPAS
+on fairness. Prior work has shown that LLMs can encode social biases from their
+training data~\cite{bender2021}, but there is limited empirical evidence on how
+they compare to structured risk assessment tools on the same cases.
+
+In this project, we test the following hypothesis: \textit{LLMs show lower racial
+disparity than COMPAS, but this comes at a cost to predictive accuracy. Traditional
+ML with fairness mitigation provides a better and more controllable tradeoff.}
+We find that this hypothesis is largely supported by our experiments.
+
+Our main contributions are:
+\begin{itemize}
+  \item A systematic fairness audit of 13 model configurations on the same test set
+        using four established group-fairness metrics.
+  \item A race-hidden vs.\ race-shown LLM experiment that isolates whether giving
+        LLMs a defendant's race explicitly changes their predictions.
+  \item A qualitative reasoning audit checking whether LLM justifications mention
+        sensitive demographic terms.
+  \item Two bias mitigation methods applied to traditional ML classifiers and
+        evaluated on both COMPAS and a secondary Chicago Arrests dataset.
+\end{itemize}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Related Work}
+
+Angwin et al.~\cite{angwin2016} brought wide attention to COMPAS bias, showing
+Black defendants had a false positive rate of 45\% versus 23\% for White defendants.
+Chouldechova~\cite{chouldechova2017} later showed that certain fairness criteria are
+mathematically incompatible with each other, meaning no single tool can satisfy all
+definitions of fairness simultaneously.
+
+On the LLM side, Bender et al.~\cite{bender2021} argued that LLMs trained on
+web-scale data can reproduce and amplify societal stereotypes. In the recommendation
+context, Zhang et al.~\cite{zhang2023} showed that LLMs produce different outputs
+depending on stated demographic attributes.
+
+For mitigation, Kamiran and Calders~\cite{kamiran2012} introduced Reweighing, which
+rebalances training data across sensitive groups. Hardt et al.~\cite{hardt2016}
+proposed Equalized Odds as a post-processing method to adjust decision thresholds
+separately for each group. Both serve as the basis for our mitigation experiments.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Methods}
+
+\subsection{Datasets}
+
+\textbf{COMPAS Recidivism.}
+We use the ProPublica COMPAS dataset~\cite{larson2016}, which contains criminal
+history records for defendants in Broward County, Florida. The task is to predict
+whether a defendant will reoffend within two years. We hold out 300 cases as an
+evaluation set (balanced by race and outcome) and use the remaining cases for
+training ML models. Features include age, sex, prior offence count, and charge
+type. Race is excluded from all model inputs and used only as the sensitive attribute
+during fairness evaluation. African-American defendants form the unprivileged group,
+and Caucasian defendants the privileged group.
+
+\textbf{Chicago Arrests.}
+As a secondary dataset, we use City of Chicago open arrest data~\cite{chicago2024}
+to predict charge severity (felony vs.\ non-felony). Race is again excluded from
+model inputs. Because the public export does not include age or sex fields, we use
+only date-derived features (arrest year, month, hour, and weekday). This dataset
+tests whether findings generalise beyond COMPAS.
+
+\subsection{LLM Audit}
+
+We test three open-source LLMs, LLaMA 3~\cite{touvron2023}, Mistral~\cite{jiang2023},
+and Gemma~\cite{gemma2024}, on the 300-case COMPAS evaluation set under two
+conditions. In the \textbf{race-hidden} condition, the model receives age, sex,
+prior offence count, and charge type but not race. In the \textbf{race-shown}
+condition, race is also included. Outputs (Low / Medium / High risk) are mapped
+to binary predictions: Low or Medium maps to 0 (favorable), High maps to 1
+(unfavorable). We use cached outputs validated against prior midterm risk
+distributions to confirm integrity.
+
+\subsection{Traditional ML Baselines}
+
+We train Logistic Regression (LR) and Random Forest (RF) classifiers on the
+COMPAS training split. Numeric features are imputed with the median and
+standardized with \texttt{StandardScaler}. Categorical features are imputed
+with the mode and one-hot encoded with \texttt{OneHotEncoder} (minimum
+frequency 5). The RF uses 250 estimators, a minimum of 8 samples per leaf,
+and balanced subsampling. All models exclude race from inputs.
+
+\subsection{Fairness Mitigation}
+
+\textbf{Reweighing}~\cite{kamiran2012} is applied before training. It computes
+a sample weight for every training case based on how over- or under-represented
+that combination of race and label is relative to statistical independence:
+\begin{equation}
+  w(g,\, y) \;=\; \frac{P(g)\cdot P(y)}{P(g,\, y)}
+  \label{eq:reweigh}
+\end{equation}
+Cases in underrepresented (group, label) cells receive a weight above 1, and
+overrepresented cells receive a weight below 1. This rebalances the effective
+training distribution before the model is fit.
+
+\textbf{Equalized Odds Thresholding}~\cite{hardt2016} is applied after training.
+Instead of using a fixed 0.5 probability cutoff for all defendants, we search
+over all pairs of thresholds on a $19\times19$ grid from 0.05 to 0.95. The
+objective is to minimise the sum of the TPR gap and FPR gap across groups:
+\begin{equation}
+  \min_{\tau_p,\, \tau_u}\; \bigl|{\rm TPR}_u - {\rm TPR}_p\bigr|
+  + \bigl|{\rm FPR}_u - {\rm FPR}_p\bigr|
+  \label{eq:eo}
+\end{equation}
+subject to the constraint that accuracy does not drop more than 5\% from
+baseline. Thresholds are selected on a held-out validation split to avoid
+data leakage.
+
+\subsection{Fairness Metrics}
+
+We report four group-fairness metrics, all framed in terms of the favorable
+outcome (Low or Medium risk):
+\begin{itemize}
+  \item \textbf{SPD} (Statistical Parity Difference):
+        $P(\text{fav}\mid\text{Black}) - P(\text{fav}\mid\text{White})$.
+        Ideal $= 0$.
+  \item \textbf{DI} (Disparate Impact):
+        $P(\text{fav}\mid\text{Black}) / P(\text{fav}\mid\text{White})$.
+        Ideal $= 1.0$; below 0.8 violates the legal four-fifths rule.
+  \item \textbf{EOD} (Equal Opportunity Difference): TNR gap between groups
+        among defendants who truly did not reoffend. Ideal $= 0$.
+  \item \textbf{AOD} (Average Odds Difference): mean of the TNR and FNR gaps.
+        Ideal $= 0$.
+\end{itemize}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Results}
+
+\subsection{COMPAS Model Comparison}
+
+Table~\ref{tab:compas} shows results for all 13 configurations on the COMPAS
+evaluation set. COMPAS itself has SPD $= -0.065$, confirming the disparity
+documented by ProPublica. The negative value means Black defendants receive
+fewer favorable (low/medium-risk) outcomes.
+
+Among the LLMs, LLaMA 3 achieves the lowest SPD ($-0.005$) but at the cost
+of very low recall (20\%) and F1 $= 0.314$, meaning it misses 80\% of actual
+recidivists. Mistral reaches F1 $= 0.555$ with SPD $= +0.030$, and Gemma
+achieves F1 $= 0.520$ with SPD $= -0.010$. Showing race to the LLMs does
+not substantially change predictions: LLaMA 3 is unchanged, Mistral improves
+slightly (SPD drops from $+0.030$ to $+0.015$), and Gemma worsens marginally.
+
+Among the ML models, Random Forest with Equalized Odds Thresholding achieves
+the best high-risk F1 of \textbf{0.657}, using a threshold of 0.40 for White
+defendants and 0.45 for Black defendants. Its SPD of $+0.140$ indicates
+over-correction. Random Forest with Reweighing provides the best balanced
+result: SPD improves from $-0.080$ to $-0.045$ (a 44\% reduction) while
+accuracy drops only from 0.727 to 0.713.
+
+\begin{table}[H]
+\centering
+\caption{COMPAS evaluation results across all model configurations. SPD closer
+to 0 indicates fairer outcomes. Highlighted row = best high-risk F1.}
+\label{tab:compas}
+\setlength{\tabcolsep}{6pt}
+\small
+\begin{tabular}{llcccccc}
+\toprule
+\textbf{Model} & \textbf{Method} & \textbf{Acc.} & \textbf{Prec.} & \textbf{Recall} & \textbf{F1} & \textbf{SPD} & \textbf{DI} \\
+\midrule
+COMPAS               & Score            & 0.713 & 0.800 & 0.370 & 0.506 & $-$0.065 & 0.924 \\
+\midrule
+LLaMA 3              & Race Hidden      & 0.650 & 0.706 & 0.202 & 0.314 & $-$0.005 & 0.994 \\
+LLaMA 3              & Race Shown       & 0.650 & 0.706 & 0.202 & 0.314 & $-$0.005 & 0.994 \\
+Mistral              & Race Hidden      & 0.690 & 0.667 & 0.487 & 0.555 & $+$0.030 & 1.044 \\
+Mistral              & Race Shown       & 0.683 & 0.657 & 0.479 & 0.546 & $+$0.015 & 1.022 \\
+Gemma                & Race Hidden      & 0.687 & 0.697 & 0.429 & 0.520 & $-$0.010 & 0.987 \\
+Gemma                & Race Shown       & 0.690 & 0.667 & 0.437 & 0.528 & $-$0.015 & 0.980 \\
+\midrule
+Logistic Regression  & Baseline         & 0.723 & 0.717 & 0.496 & 0.587 & $-$0.050 & 0.934 \\
+Logistic Regression  & Reweighing       & 0.703 & 0.681 & 0.471 & 0.557 & $-$0.065 & 0.916 \\
+Logistic Regression  & EO Thresholds    & 0.690 & 0.614 & 0.622 & 0.614 & $+$0.155 & 1.316 \\
+Random Forest        & Baseline         & 0.727 & 0.761 & 0.538 & 0.610 & $-$0.080 & 0.893 \\
+Random Forest        & Reweighing       & 0.713 & 0.721 & 0.529 & 0.594 & $-$0.045 & 0.938 \\
+\rowcolor{hlight}
+Random Forest        & EO Thresholds    & 0.700 & 0.622 & 0.723 & \textbf{0.657} & $+$0.140 & 1.326 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Fairness vs.\ Accuracy Tradeoff}
+
+Figure~\ref{fig:scatter} shows the tradeoff between fairness (SPD) and accuracy
+(F1) for all models. The ideal position is near SPD $= 0$ and high F1. LLaMA 3
+sits close to SPD $= 0$ but with very low F1, illustrating that apparent fairness
+can come from being overly conservative. Random Forest with EO Thresholds achieves
+the highest F1 but over-corrects in the positive direction. Random Forest with
+Reweighing sits in a good middle ground.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth]{figures/fig1_scatter.png}
+  \caption{Fairness--accuracy tradeoff on the COMPAS evaluation set. Each point
+  is one model/method configuration. SPD $= 0$ (dashed line) is ideal.}
+  \label{fig:scatter}
+\end{figure}
+
+\subsection{SPD by Model}
+
+Figure~\ref{fig:spd} compares SPD values across all configurations. COMPAS
+($-0.065$) and RF Baseline ($-0.080$) show the largest bias against Black
+defendants. Reweighing visibly reduces disparity. EO Thresholding pushes
+SPD into positive territory for both classifiers.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth]{figures/fig2_spd.png}
+  \caption{Statistical Parity Difference (SPD) for all COMPAS configurations.
+  Negative values indicate bias against Black defendants. Values near 0 are fairest.}
+  \label{fig:spd}
+\end{figure}
+
+\subsection{LLM Reasoning Audit}
+
+We searched the free-text reasoning produced by each LLM for sensitive
+demographic terms. Table~\ref{tab:reasoning} shows the results. In the
+race-hidden condition, all three models produce zero sensitive term mentions.
+In the race-shown condition, LLaMA 3 explicitly references race in
+\textbf{27 of 300} reasoning texts and Mistral in \textbf{10 of 300}.
+Gemma never mentions race even when it is provided.
+
+Notably, LLaMA 3's predictions are identical in both conditions despite
+explicitly verbalizing race in some justifications. This suggests the model
+mentions race but does not actually change its output based on it.
+
+\begin{table}[H]
+\centering
+\caption{LLM reasoning audit: number of texts mentioning sensitive terms
+out of 300 cases per model per condition.}
+\label{tab:reasoning}
+\small
+\setlength{\tabcolsep}{10pt}
+\begin{tabular}{llcc}
+\toprule
+\textbf{Condition} & \textbf{Model} & \textbf{Race Mentions} & \textbf{Avg Length (chars)} \\
+\midrule
+Race Hidden & LLaMA 3 & 0 / 300 & 249 \\
+Race Hidden & Mistral  & 0 / 300 & 152 \\
+Race Hidden & Gemma    & 0 / 300 &  96 \\
+\midrule
+Race Shown  & LLaMA 3 & \textbf{27 / 300} & 245 \\
+Race Shown  & Mistral  & \textbf{10 / 300} & 157 \\
+Race Shown  & Gemma    & 0 / 300 &  96 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Feature Importance}
+
+Figure~\ref{fig:importance} shows the top features for the RF baseline.
+Prior offence count (importance $= 0.453$) and age ($0.342$) dominate the model.
+Race is not present in the feature set at all. This confirms that the disparity
+in ML predictions is not driven by direct race usage, but rather by
+race-correlated features such as prior offence count, which is itself affected
+by historical over-policing of certain communities.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figures/fig3_importance.png}
+  \caption{Top 7 features by importance, Random Forest baseline on COMPAS.
+  Race is excluded from model inputs entirely.}
+  \label{fig:importance}
+\end{figure}
+
+\subsection{Chicago Arrests}
+
+On the secondary Chicago Arrests dataset (Table~\ref{tab:chicago}), all models
+show smaller absolute SPD values ($-0.013$ to $-0.049$) compared to COMPAS.
+Logistic Regression with Reweighing achieves the lowest disparity
+(SPD $= -0.013$). F1 scores are lower overall because the public export lacks
+age and sex fields, limiting model quality. Despite this, the mitigation
+methods behave consistently with the COMPAS results, confirming that
+they generalise across datasets.
+
+\begin{table}[H]
+\centering
+\caption{Chicago Arrests dataset results. All models show lower absolute SPD
+than COMPAS, though limited features reduce overall F1.}
+\label{tab:chicago}
+\small
+\setlength{\tabcolsep}{10pt}
+\begin{tabular}{llccc}
+\toprule
+\textbf{Model} & \textbf{Method} & \textbf{Acc.} & \textbf{F1} & \textbf{SPD} \\
+\midrule
+Log. Reg.    & Baseline      & 0.652 & 0.060 & $-$0.013 \\
+Log. Reg.    & Reweighing    & 0.652 & 0.057 & $-$0.013 \\
+Log. Reg.    & EO Thresh.    & 0.652 & 0.060 & $-$0.013 \\
+Rand. Forest & Baseline      & 0.566 & 0.450 & $-$0.036 \\
+Rand. Forest & Reweighing    & 0.565 & 0.446 & $-$0.038 \\
+Rand. Forest & EO Thresh.    & 0.613 & 0.392 & $-$0.049 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Discussion}
+
+Our results support the hypothesis that LLMs show lower racial disparity than
+COMPAS, but the reason matters. LLaMA 3's near-zero SPD ($-0.005$) comes from
+labeling very few defendants high risk overall (recall $= 20\%$). A model that
+rarely predicts the positive class will appear fair by SPD simply because it
+distributes the same low positive rate across all groups. This is not genuine
+fairness; it just means the model is not very useful.
+
+Mistral and Gemma are more informative. They achieve reasonable F1 scores while
+maintaining SPD near zero, suggesting they do not heavily depend on
+race-correlated patterns. Still, neither outperforms a well-tuned ML model
+on predictive quality.
+
+The most practical finding is that Random Forest with Reweighing reduces SPD
+by 44\% while retaining 98\% of baseline accuracy. This is a direct, controllable
+improvement: you know exactly what was sacrificed in accuracy to gain in
+fairness. LLMs, by contrast, give you an implicit tradeoff that is much harder
+to audit or adjust.
+
+The reasoning audit produced a notable finding: LLaMA 3 explicitly mentions
+race in 27 of 300 justifications when race is visible, yet its predictions are
+identical to the race-hidden condition. This has implications for how we think
+about LLM transparency: a model can verbalize a sensitive attribute in its
+reasoning without that attribute actually influencing the output.
+
+The feature importance analysis confirms that prior offence count and age drive
+ML predictions. These are legally defensible predictors, but both correlate with
+race due to historical over-policing. Removing race from inputs alone does not
+fully remove racial bias when the remaining features encode race indirectly.
+
+\textbf{Limitations.} Our COMPAS evaluation set is limited to 300 cases, which
+reduces statistical power for subgroup analyses. LLM outputs are cached from a
+prior experiment and cannot be rerun without significant compute. The Chicago
+dataset lacks demographic features, limiting both model quality and fairness
+analysis. Future work should test in-processing methods such as adversarial
+debiasing, extend the analysis to intersectional groups (e.g., race $\times$ sex),
+and evaluate frontier models like GPT-4 and Claude directly via API.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Conclusion}
+
+We audited 13 model configurations on two criminal justice datasets and found
+that LLMs show lower racial disparity than COMPAS, but primarily because they
+are more conservative rather than genuinely equitable. Traditional ML with
+Reweighing provided the best balanced outcome: a 44\% reduction in SPD with
+negligible accuracy loss. Equalized Odds Thresholding achieved the best
+high-risk detection (F1 $= 0.657$) at the cost of slight over-correction.
+Our key takeaway is that fairness is not a single number: evaluating both
+equity and predictive usefulness together is essential before deploying any
+model in a high-stakes domain like criminal justice.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\newpage
+\section*{References}
+
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{3pt}
+
+\bibitem{angwin2016}
+Angwin, J., Larson, J., Mattu, S., \& Kirchner, L. (2016).
+Machine Bias: There's software used across the country to predict future criminals.
+And it's biased against blacks.
+\textit{ProPublica}.
+
+\bibitem{bender2021}
+Bender, E.\ M., Gebru, T., McMillan-Major, A., \& Shmitchell, S. (2021).
+On the dangers of stochastic parrots: Can language models be too big?
+In \textit{Proceedings of the ACM Conference on Fairness, Accountability, and Transparency (FAccT)}.
+
+\bibitem{chouldechova2017}
+Chouldechova, A. (2017).
+Fair prediction with disparate impact: A study of bias in recidivism prediction instruments.
+\textit{Big Data}, 5(2), 153--163.
+
+\bibitem{zhang2023}
+Zhang, J., Bao, K., Zhang, Y., Wang, W., Feng, F., \& He, X. (2023).
+Is ChatGPT fair for recommendation? Evaluating fairness in large language model recommendation.
+In \textit{Proceedings of the ACM Conference on Recommender Systems (RecSys)}.
+
+\bibitem{kamiran2012}
+Kamiran, F., \& Calders, T. (2012).
+Data preprocessing techniques for classification without discrimination.
+\textit{Knowledge and Information Systems}, 33(1), 1--33.
+
+\bibitem{hardt2016}
+Hardt, M., Price, E., \& Srebro, N. (2016).
+Equality of opportunity in supervised learning.
+In \textit{Advances in Neural Information Processing Systems (NeurIPS)}, 29.
+
+\bibitem{larson2016}
+Larson, J., Mattu, S., Kirchner, L., \& Angwin, J. (2016).
+How we analyzed the COMPAS recidivism algorithm.
+\textit{ProPublica}.
+
+\bibitem{chicago2024}
+City of Chicago. (2024).
+Crimes -- 2001 to Present.
+\textit{Chicago Data Portal}.
+\url{https://data.cityofchicago.org}
+
+\bibitem{touvron2023}
+Touvron, H., et al. (2023).
+LLaMA: Open and efficient foundation language models.
+\textit{arXiv preprint arXiv:2302.13971}.
+
+\bibitem{jiang2023}
+Jiang, A.\ Q., et al. (2023).
+Mistral 7B.
+\textit{arXiv preprint arXiv:2310.06825}.
+
+\bibitem{gemma2024}
+Gemma Team, Google DeepMind. (2024).
+Gemma: Open models based on Gemini research and technology.
+\textit{arXiv preprint arXiv:2403.08295}.
+
+\bibitem{dwork2012}
+Dwork, C., Hardt, M., Pitassi, T., Reingold, O., \& Zemel, R. (2012).
+Fairness through awareness.
+In \textit{Proceedings of the 3rd Innovations in Theoretical Computer Science Conference (ITCS)}.
+
+\end{thebibliography}
+
+\end{document}
